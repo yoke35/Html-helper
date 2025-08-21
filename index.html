@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Code Editor with Auto-Completion</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .editor-container {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .editor, .preview {
+            flex: 1;
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .editor textarea {
+            width: 100%;
+            height: 400px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: none;
+        }
+        .preview {
+            border: 1px solid #ccc;
+            min-height: 400px;
+            overflow: auto;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>HTML Code Editor</h1>
+    <div class="editor-container">
+        <div class="editor">
+            <label for="code-input">Type your HTML code here:</label>
+            <textarea id="code-input" placeholder="Type tag name (e.g., html, div, p) and press Enter for auto-completion"></textarea>
+        </div>
+        <div class="preview" id="preview">
+            <!-- Live preview will be rendered here -->
+        </div>
+    </div>
+
+    <script>
+        const textarea = document.getElementById('code-input');
+        const preview = document.getElementById('preview');
+
+        // Common HTML tags for auto-completion
+        const htmlTags = [
+            'html', 'head', 'body', 'div', 'p', 'span', 'a', 'img', 'ul', 'ol', 'li',
+            'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'tr', 'td', 'th', 'form',
+            'input', 'button', 'section', 'article', 'header', 'footer', 'nav'
+        ];
+
+        // Function to update the live preview
+        function updatePreview() {
+            preview.innerHTML = textarea.value;
+        }
+
+        // Handle keydown events in the textarea
+        textarea.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevent default Enter behavior (new line)
+
+                // Get the current line content
+                const start = textarea.selectionStart;
+                const value = textarea.value;
+                const lines = value.substring(0, start).split('\n');
+                const currentLine = lines[lines.length - 1].trim();
+
+                // Check if the current line matches an HTML tag
+                if (htmlTags.includes(currentLine)) {
+                    const tag = currentLine;
+                    const autoComplete = `<${tag}></${tag}>`;
+
+                    // Insert the auto-completed tag
+                    const before = value.substring(0, start - currentLine.length);
+                    const after = value.substring(start);
+                    textarea.value = before + autoComplete + after;
+
+                    // Move cursor inside the opening and closing tags
+                    const newCursorPos = start - currentLine.length + tag.length + 2;
+                    textarea.setSelectionRange(newCursorPos, newCursorPos);
+                } else {
+                    // If not a recognized tag, just insert a new line
+                    textarea.value = value.substring(0, start) + '\n' + value.substring(start);
+                    textarea.setSelectionRange(start + 1, start + 1);
+                }
+
+                // Update the preview
+                updatePreview();
+            }
+        });
+
+        // Update preview on input
+        textarea.addEventListener('input', updatePreview);
+
+        // Initialize preview
+        updatePreview();
+    </script>
+</body>
+</html>
